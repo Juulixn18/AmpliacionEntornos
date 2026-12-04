@@ -92,7 +92,7 @@ public final class ApplicationTest {
                 "Commands:",
                 "  show",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
@@ -138,6 +138,45 @@ public final class ApplicationTest {
                 "today");
 
         assertEquals(prompts(11) + PROMPT + lines("p", "    [ ] 1: due today", "") + PROMPT, output);
+    }
+
+    @Test
+    public void accepts_custom_ids_and_skips_them_when_numbering() {
+        String output = session(
+                "add project p",
+                "add task p --id 1 taken by hand",
+                "add task p --id Abc9 custom",
+                "add task p automatic",
+                "check Abc9",
+                "show");
+
+        assertEquals(prompts(5) + PROMPT + lines(
+                "p",
+                "    [ ] 1: taken by hand",
+                "    [x] Abc9: custom",
+                "    [ ] 2: automatic",
+                "") + PROMPT, output);
+    }
+
+    @Test
+    public void rejects_invalid_or_duplicated_ids() {
+        String output = session(
+                "add project p",
+                "add task p --id a_b x",
+                "add task p --id a x",
+                "add task p --id a y",
+                "add task p --id b",
+                "check a b",
+                "check abc");
+
+        assertEquals(PROMPT
+                + PROMPT + lines("\"a_b\" is not a valid ID. Use only letters and digits.")
+                + PROMPT
+                + PROMPT + lines("There is already a task with an ID of a.")
+                + PROMPT + lines("Usage: add task <project name> --id <task ID> <task description>")
+                + PROMPT + lines("\"a b\" is not a valid ID. Use only letters and digits.")
+                + PROMPT + lines("Could not find a task with an ID of abc.")
+                + PROMPT, output);
     }
 
     /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */

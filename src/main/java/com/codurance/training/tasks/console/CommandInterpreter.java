@@ -12,6 +12,8 @@ import java.util.function.Consumer;
 
 /** Traduce líneas de texto a operaciones del dominio. */
 public final class CommandInterpreter {
+    private static final String ID_OPTION = "--id";
+
     private final Projects projects = new Projects();
     private final PrintWriter out;
     private final Calendar calendar;
@@ -34,10 +36,10 @@ public final class CommandInterpreter {
                 add(commandRest[1]);
                 break;
             case "check":
-                withTask(new TaskId(commandRest[1]), projects::check);
+                withTask(commandRest[1], projects::check);
                 break;
             case "uncheck":
-                withTask(new TaskId(commandRest[1]), projects::uncheck);
+                withTask(commandRest[1], projects::uncheck);
                 break;
             case "deadline":
                 deadline(commandRest);
@@ -60,13 +62,10 @@ public final class CommandInterpreter {
             out.println("Usage: deadline <task ID> <date>");
             return;
         }
-        try {
-            TaskId id = new TaskId(arguments[0]);
+        reportingInvalidInput(() -> {
             Deadline deadline = new Deadline(arguments[1]);
-            withTask(id, task -> projects.schedule(task, deadline));
-        } catch (IllegalArgumentException invalid) {
-            out.println(invalid.getMessage());
-        }
+            withTask(arguments[0], task -> projects.schedule(task, deadline));
+        });
     }
 
     private void add(String commandLine) {
@@ -76,31 +75,51 @@ public final class CommandInterpreter {
             projects.add(new ProjectName(subcommandRest[1]));
         } else if (subcommand.equals("task")) {
             String[] projectTask = subcommandRest[1].split(" ", 2);
-            addTask(new ProjectName(projectTask[0]), new TaskDescription(projectTask[1]));
+            addTask(new ProjectName(projectTask[0]), projectTask[1]);
         }
     }
 
-    private void addTask(ProjectName project, TaskDescription description) {
+    /** El texto es "[--id <ID>] <descripción>". */
+    private void addTask(ProjectName project, String text) {
         if (!projects.contains(project)) {
             out.printf("Could not find a project with the name \"%s\".%n", project);
             return;
         }
-        projects.addTask(project, description);
+        String[] words = text.split(" ", 3);
+        if (!words[0].equals(ID_OPTION)) {
+            projects.addTask(project, new TaskDescription(text));
+        } else if (words.length < 3) {
+            out.println("Usage: add task <project name> --id <task ID> <task description>");
+        } else {
+            reportingInvalidInput(() ->
+                    projects.addTask(project, new TaskId(words[1]), new TaskDescription(words[2])));
+        }
     }
 
-    private void withTask(TaskId id, Consumer<TaskId> action) {
-        if (!projects.contains(id)) {
-            out.printf("Could not find a task with an ID of %s.%n", id);
-            return;
+    private void withTask(String idText, Consumer<TaskId> action) {
+        reportingInvalidInput(() -> {
+            TaskId id = new TaskId(idText);
+            if (projects.contains(id)) {
+                action.accept(id);
+            } else {
+                out.printf("Could not find a task with an ID of %s.%n", id);
+            }
+        });
+    }
+
+    private void reportingInvalidInput(Runnable action) {
+        try {
+            action.run();
+        } catch (IllegalArgumentException invalid) {
+            out.println(invalid.getMessage());
         }
-        action.accept(id);
     }
 
     private void help() {
         out.println("Commands:");
         out.println("  show");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");

@@ -25,9 +25,19 @@ public final class Projects {
     }
 
     public void addTask(ProjectName name, TaskDescription description) {
-        Project project = Objects.requireNonNull(projects.get(name), "Unknown project");
-        project.add(new Task(ids.next(), description));
+        while (contains(ids.next())) {
+            ids.advance();
+        }
+        addTask(name, ids.next(), description);
         ids.advance();
+    }
+
+    public void addTask(ProjectName name, TaskId id, TaskDescription description) {
+        Project project = Objects.requireNonNull(projects.get(name), "Unknown project");
+        if (contains(id)) {
+            throw new IllegalArgumentException("There is already a task with an ID of " + id + ".");
+        }
+        project.add(new Task(id, description));
     }
 
     public void check(TaskId id) {
