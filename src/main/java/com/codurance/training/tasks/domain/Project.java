@@ -3,6 +3,7 @@ package com.codurance.training.tasks.domain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 final class Project {
     private final ProjectName name;
@@ -21,8 +22,20 @@ final class Project {
     }
 
     void showOn(TaskPresenter presenter) {
+        show(tasks, presenter);
+    }
+
+    /** Un proyecto sin tareas para ese día no se menciona. */
+    void showDueOn(Day day, TaskPresenter presenter) {
+        List<Task> due = tasks.stream().filter(task -> task.isPendingAndDueOn(day)).collect(Collectors.toList());
+        if (!due.isEmpty()) {
+            show(due, presenter);
+        }
+    }
+
+    private void show(List<Task> selected, TaskPresenter presenter) {
         presenter.startProject(name);
-        tasks.forEach(task -> task.showOn(presenter));
+        selected.forEach(task -> task.showOn(presenter));
         presenter.endGroup();
     }
 }

@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.time.LocalDate;
+import com.codurance.training.tasks.domain.Day;
 import org.junit.After;
 import org.junit.Test;
 
@@ -13,6 +15,7 @@ import static org.junit.Assert.assertEquals;
 /** Pruebas de sistema: fijan la entrada y salida por consola. */
 public final class ApplicationTest {
     private static final String PROMPT = "> ";
+    private static final Day TODAY = new Day(LocalDate.of(2026, 12, 4));
 
     private final InputStream originalIn = System.in;
     private final PrintStream originalOut = System.out;
@@ -93,6 +96,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
+                "  today",
                 "") + PROMPT, session("help"));
     }
 
@@ -117,6 +121,25 @@ public final class ApplicationTest {
                 session("deadline 9 01-01-2027", "deadline 9 31-02-2026", "deadline 9"));
     }
 
+    @Test
+    public void shows_only_pending_tasks_due_today() {
+        String output = session(
+                "add project p",
+                "add project empty",
+                "add task p due today",
+                "add task p due tomorrow",
+                "add task p done today",
+                "add task p no deadline",
+                "add task empty other",
+                "deadline 1 04-12-2026",
+                "deadline 2 05-12-2026",
+                "deadline 3 04-12-2026",
+                "check 3",
+                "today");
+
+        assertEquals(prompts(11) + PROMPT + lines("p", "    [ ] 1: due today", "") + PROMPT, output);
+    }
+
     /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */
     private String session(String... commands) {
         StringBuilder input = new StringBuilder();
@@ -127,7 +150,7 @@ public final class ApplicationTest {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setIn(new ByteArrayInputStream(input.toString().getBytes()));
         System.setOut(new PrintStream(output));
-        new TaskList().run();
+        new TaskList(() -> TODAY).run();
         return output.toString();
     }
 

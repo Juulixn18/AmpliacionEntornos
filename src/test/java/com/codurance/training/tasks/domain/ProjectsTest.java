@@ -3,6 +3,8 @@ package com.codurance.training.tasks.domain;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.time.LocalDate;
+
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -34,6 +36,18 @@ public final class ProjectsTest {
 
         projects.uncheck(new TaskId("1"));
         assertEquals(asList("project home", "pending 1 clean", "end"), shown());
+    }
+
+    @Test
+    public void a_new_deadline_replaces_the_previous_one() {
+        Day newYear = new Day(LocalDate.of(2027, 1, 1));
+        projects.schedule(new TaskId("1"), new Deadline("31-12-2026"));
+        projects.schedule(new TaskId("1"), new Deadline("01-01-2027"));
+        RecordingPresenter presenter = new RecordingPresenter();
+
+        projects.showDueOn(newYear, presenter);
+
+        assertEquals(asList("project home", "pending 1 clean", "end"), presenter.events);
     }
 
     private Object shown() {

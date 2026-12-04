@@ -46,6 +46,10 @@ public final class Projects {
         projects.values().forEach(project -> project.showOn(presenter));
     }
 
+    public void showDueOn(Day day, TaskPresenter presenter) {
+        projects.values().forEach(project -> project.showDueOn(day, presenter));
+    }
+
     private Task task(TaskId id) {
         return find(id).orElseThrow(() -> new NoSuchElementException("Unknown task " + id));
     }

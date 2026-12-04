@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
@@ -13,10 +14,12 @@ import java.util.function.Consumer;
 public final class CommandInterpreter {
     private final Projects projects = new Projects();
     private final PrintWriter out;
+    private final Calendar calendar;
     private final ConsolePresenter presenter;
 
-    public CommandInterpreter(PrintWriter out) {
+    public CommandInterpreter(PrintWriter out, Calendar calendar) {
         this.out = out;
+        this.calendar = calendar;
         this.presenter = new ConsolePresenter(out);
     }
 
@@ -38,6 +41,9 @@ public final class CommandInterpreter {
                 break;
             case "deadline":
                 deadline(commandRest);
+                break;
+            case "today":
+                projects.showDueOn(calendar.today(), presenter);
                 break;
             case "help":
                 help();
@@ -98,6 +104,7 @@ public final class CommandInterpreter {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
+        out.println("  today");
         out.println();
     }
 

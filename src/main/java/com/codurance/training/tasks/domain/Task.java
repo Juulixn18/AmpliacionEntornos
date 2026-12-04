@@ -27,6 +27,10 @@ final class Task {
         deadline = newDeadline;
     }
 
+    boolean isPendingAndDueOn(Day day) {
+        return !done && deadline != null && deadline.fallsOn(day);
+    }
+
     void showOn(TaskPresenter presenter) {
         if (done) {
             presenter.completedTask(id, description);
