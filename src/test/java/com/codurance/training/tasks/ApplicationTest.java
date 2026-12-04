@@ -1,18 +1,133 @@
 package com.codurance.training.tasks;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
-import java.io.PrintWriter;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.PrintStream;
 import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertEquals;
 
+/** Pruebas de sistema: fijan la entrada y salida por consola. */
 public final class ApplicationTest {
+    private static final String PROMPT = "> ";
+
+    private final InputStream originalIn = System.in;
+    private final PrintStream originalOut = System.out;
+
+    @After
+    public void restoreConsole() {
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+    }
+
+    @Test
+    public void shows_nothing_when_there_are_no_projects() {
+        assertEquals(PROMPT + PROMPT, session("show"));
+    }
+
+    @Test
+    public void adds_projects_and_tasks_and_toggles_them() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training SOLID",
+                "check 1",
+                "check 3",
+                "uncheck 3",
+                "show");
+
+        assertEquals(prompts(8) + PROMPT + lines(
+                "secrets",
+                "    [x] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "",
+                "training",
+                "    [ ] 3: SOLID",
+                "") + PROMPT, output);
+    }
+
+    @Test
+    public void adding_an_existing_project_again_empties_it_but_keeps_its_position() {
+        String output = session(
+                "add project a",
+                "add project b",
+                "add task a first",
+                "add project a",
+                "show");
+
+        assertEquals(prompts(4) + PROMPT + lines("a", "", "b", "") + PROMPT, output);
+    }
+
+    @Test
+    public void rejects_a_task_for_an_unknown_project_without_consuming_an_id() {
+        String output = session(
+                "add task nowhere something",
+                "add project p",
+                "add task p real",
+                "show");
+
+        assertEquals(PROMPT + lines("Could not find a project with the name \"nowhere\".")
+                + prompts(2) + PROMPT + lines("p", "    [ ] 1: real", "") + PROMPT, output);
+    }
+
+    @Test
+    public void reports_an_unknown_task_when_checking_or_unchecking() {
+        assertEquals(PROMPT + lines("Could not find a task with an ID of 7.")
+                        + PROMPT + lines("Could not find a task with an ID of 8.")
+                        + PROMPT,
+                session("check 7", "uncheck 8"));
+    }
+
+    @Test
+    public void shows_help() {
+        assertEquals(PROMPT + lines(
+                "Commands:",
+                "  show",
+                "  add project <project name>",
+                "  add task <project name> <task description>",
+                "  check <task ID>",
+                "  uncheck <task ID>",
+                "") + PROMPT, session("help"));
+    }
+
+    @Test
+    public void rejects_unknown_commands() {
+        assertEquals(PROMPT + lines("I don't know what the command \"dance\" is.") + PROMPT,
+                session("dance now"));
+    }
+
+    /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */
+    private String session(String... commands) {
+        StringBuilder input = new StringBuilder();
+        for (String command : commands) {
+            input.append(command).append('\n');
+        }
+        input.append("quit\n");
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream(input.toString().getBytes()));
+        System.setOut(new PrintStream(output));
+        new TaskList().run();
+        return output.toString();
+    }
+
+    private static String prompts(int count) {
+        StringBuilder prompts = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            prompts.append(PROMPT);
+        }
+        return prompts.toString();
+    }
+
+    private static String lines(String... lines) {
+        StringBuilder text = new StringBuilder();
+        for (String line : lines) {
+            text.append(line).append(lineSeparator());
+        }
+        return text.toString();
+    }
 }
