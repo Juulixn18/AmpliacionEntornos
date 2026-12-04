@@ -1,13 +1,11 @@
 package com.codurance.training.tasks.domain;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
 
 final class Project {
     private final ProjectName name;
-    private final List<Task> tasks = new ArrayList<>();
+    private final Tasks tasks = new Tasks();
 
     Project(ProjectName name) {
         this.name = name;
@@ -18,28 +16,28 @@ final class Project {
     }
 
     void delete(TaskId id) {
-        tasks.removeIf(task -> task.isIdentifiedBy(id));
+        tasks.delete(id);
     }
 
     Optional<Task> find(TaskId id) {
-        return tasks.stream().filter(task -> task.isIdentifiedBy(id)).findFirst();
+        return tasks.find(id);
     }
 
     void showOn(TaskPresenter presenter) {
         show(tasks, presenter);
     }
 
-    /** Un proyecto sin tareas para ese día no se menciona. */
-    void showDueOn(Day day, TaskPresenter presenter) {
-        List<Task> due = tasks.stream().filter(task -> task.isPendingAndDueOn(day)).collect(Collectors.toList());
-        if (!due.isEmpty()) {
-            show(due, presenter);
+    /** Un proyecto sin tareas que cumplan el criterio no se menciona. */
+    void showMatching(Predicate<Task> criterion, TaskPresenter presenter) {
+        Tasks selected = tasks.matching(criterion);
+        if (!selected.isEmpty()) {
+            show(selected, presenter);
         }
     }
 
-    private void show(List<Task> selected, TaskPresenter presenter) {
+    private void show(Tasks selected, TaskPresenter presenter) {
         presenter.startProject(name);
-        selected.forEach(task -> task.showOn(presenter));
+        selected.showOn(presenter);
         presenter.endGroup();
     }
 }

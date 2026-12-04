@@ -1,7 +1,9 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
+import com.codurance.training.tasks.domain.DueOnView;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
@@ -30,7 +32,7 @@ public final class CommandInterpreter {
         String command = commandRest[0];
         switch (command) {
             case "show":
-                projects.showOn(presenter);
+                new ByProjectView().show(projects, presenter);
                 break;
             case "add":
                 add(commandRest[1]);
@@ -48,7 +50,7 @@ public final class CommandInterpreter {
                 deadline(commandRest);
                 break;
             case "today":
-                projects.showDueOn(calendar.today(), presenter);
+                new DueOnView(calendar.today()).show(projects, presenter);
                 break;
             case "help":
                 help();

@@ -45,7 +45,7 @@ public final class ProjectsTest {
         projects.schedule(new TaskId("1"), new Deadline("01-01-2027"));
         RecordingPresenter presenter = new RecordingPresenter();
 
-        projects.showDueOn(newYear, presenter);
+        new DueOnView(newYear).show(projects, presenter);
 
         assertEquals(asList("project home", "pending 1 clean", "end"), presenter.events);
     }
@@ -60,7 +60,7 @@ public final class ProjectsTest {
 
     private Object shown() {
         RecordingPresenter presenter = new RecordingPresenter();
-        projects.showOn(presenter);
+        new ByProjectView().show(projects, presenter);
         return presenter.events;
     }
 }

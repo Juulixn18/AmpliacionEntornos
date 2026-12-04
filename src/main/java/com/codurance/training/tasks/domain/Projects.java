@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /** Raíz del modelo: los proyectos, en orden de creación, y sus tareas. */
 public final class Projects {
@@ -56,12 +57,8 @@ public final class Projects {
         projects.values().forEach(project -> project.delete(id));
     }
 
-    public void showOn(TaskPresenter presenter) {
-        projects.values().forEach(project -> project.showOn(presenter));
-    }
-
-    public void showDueOn(Day day, TaskPresenter presenter) {
-        projects.values().forEach(project -> project.showDueOn(day, presenter));
+    void forEach(Consumer<Project> action) {
+        projects.values().forEach(action);
     }
 
     private Task task(TaskId id) {
