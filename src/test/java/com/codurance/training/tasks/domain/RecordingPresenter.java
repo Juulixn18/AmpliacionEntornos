@@ -13,6 +13,21 @@ final class RecordingPresenter implements TaskPresenter {
     }
 
     @Override
+    public void startCreationDay(Day day) {
+        events.add("created " + day);
+    }
+
+    @Override
+    public void startDeadline(Deadline deadline) {
+        events.add("deadline " + deadline);
+    }
+
+    @Override
+    public void startWithoutDeadline() {
+        events.add("no deadline");
+    }
+
+    @Override
     public void pendingTask(TaskId id, TaskDescription description) {
         events.add("pending " + id + " " + description);
     }

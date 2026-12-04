@@ -3,11 +3,16 @@ package com.codurance.training.tasks.domain;
 import java.time.LocalDate;
 
 /** Un día del calendario. */
-public final class Day {
+public final class Day implements Comparable<Day> {
     private final LocalDate date;
 
     public Day(LocalDate date) {
         this.date = date;
+    }
+
+    @Override
+    public int compareTo(Day other) {
+        return date.compareTo(other.date);
     }
 
     @Override

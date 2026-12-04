@@ -7,6 +7,12 @@ package com.codurance.training.tasks.domain;
 public interface TaskPresenter {
     void startProject(ProjectName name);
 
+    void startCreationDay(Day day);
+
+    void startDeadline(Deadline deadline);
+
+    void startWithoutDeadline();
+
     void pendingTask(TaskId id, TaskDescription description);
 
     void completedTask(TaskId id, TaskDescription description);

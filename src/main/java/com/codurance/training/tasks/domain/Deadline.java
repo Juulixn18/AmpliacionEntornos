@@ -6,7 +6,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
 /** Fecha límite de una tarea, escrita como dd-MM-yyyy. */
-public final class Deadline {
+public final class Deadline implements Comparable<Deadline> {
     static final DateTimeFormatter FORMAT =
             DateTimeFormatter.ofPattern("dd-MM-uuuu").withResolverStyle(ResolverStyle.STRICT);
 
@@ -22,6 +22,11 @@ public final class Deadline {
 
     boolean fallsOn(Day day) {
         return day.equals(new Day(date));
+    }
+
+    @Override
+    public int compareTo(Deadline other) {
+        return date.compareTo(other.date);
     }
 
     @Override

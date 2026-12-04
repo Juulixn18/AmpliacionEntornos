@@ -11,7 +11,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public final class ProjectsTest {
-    private final Projects projects = new Projects();
+    private Day today = new Day(LocalDate.of(2026, 12, 4));
+    private final Projects projects = new Projects(() -> today);
     private final ProjectName home = new ProjectName("home");
 
     @Before
@@ -56,6 +57,18 @@ public final class ProjectsTest {
 
         assertFalse(projects.contains(new TaskId("1")));
         assertEquals(asList("project home", "end"), shown());
+    }
+
+    @Test
+    public void groups_by_creation_day_oldest_first() {
+        today = new Day(LocalDate.of(2026, 12, 1));
+        projects.addTask(home, new TaskDescription("earlier"));
+        RecordingPresenter presenter = new RecordingPresenter();
+
+        new ByCreationDateView().show(projects, presenter);
+
+        assertEquals(asList("created 01-12-2026", "pending 2 earlier", "end",
+                "created 04-12-2026", "pending 1 clean", "end"), presenter.events);
     }
 
     private Object shown() {

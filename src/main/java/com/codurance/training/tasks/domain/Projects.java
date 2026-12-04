@@ -11,6 +11,11 @@ import java.util.function.Consumer;
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
     private final TaskIdSequence ids = new TaskIdSequence();
+    private final Calendar calendar;
+
+    public Projects(Calendar calendar) {
+        this.calendar = calendar;
+    }
 
     /** Crear un proyecto que ya existe lo deja vacío. */
     public void add(ProjectName name) {
@@ -38,7 +43,7 @@ public final class Projects {
         if (contains(id)) {
             throw new IllegalArgumentException("There is already a task with an ID of " + id + ".");
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, calendar.today()));
     }
 
     public void check(TaskId id) {
@@ -59,6 +64,13 @@ public final class Projects {
 
     void forEach(Consumer<Project> action) {
         projects.values().forEach(action);
+    }
+
+    /** Todas las tareas, proyecto a proyecto. */
+    Tasks allTasks() {
+        Tasks all = new Tasks();
+        projects.values().forEach(project -> project.addTasksTo(all));
+        return all;
     }
 
     private Task task(TaskId id) {

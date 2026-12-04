@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.ByCreationDateView;
+import com.codurance.training.tasks.domain.ByDeadlineView;
 import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Deadline;
@@ -8,15 +10,19 @@ import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
 import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TaskView;
 
 import java.io.PrintWriter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /** Traduce líneas de texto a operaciones del dominio. */
 public final class CommandInterpreter {
     private static final String ID_OPTION = "--id";
 
-    private final Projects projects = new Projects();
+    private final Map<String, TaskView> views = new LinkedHashMap<>();
+    private final Projects projects;
     private final PrintWriter out;
     private final Calendar calendar;
     private final ConsolePresenter presenter;
@@ -24,6 +30,10 @@ public final class CommandInterpreter {
     public CommandInterpreter(PrintWriter out, Calendar calendar) {
         this.out = out;
         this.calendar = calendar;
+        this.projects = new Projects(calendar);
+        views.put("date", new ByCreationDateView());
+        views.put("deadline", new ByDeadlineView());
+        views.put("project", new ByProjectView());
         this.presenter = new ConsolePresenter(out);
     }
 
@@ -31,8 +41,8 @@ public final class CommandInterpreter {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
         switch (command) {
-            case "show":
-                new ByProjectView().show(projects, presenter);
+            case "view":
+                view(commandRest);
                 break;
             case "add":
                 add(commandRest[1]);
@@ -59,6 +69,15 @@ public final class CommandInterpreter {
                 error(command);
                 break;
         }
+    }
+
+    private void view(String[] commandRest) {
+        String[] words = commandRest.length < 2 ? new String[0] : commandRest[1].split(" ");
+        if (words.length != 2 || !words[0].equals("by") || !views.containsKey(words[1])) {
+            out.println("Usage: view by date|deadline|project");
+            return;
+        }
+        views.get(words[1]).show(projects, presenter);
     }
 
     private void delete(String[] commandRest) {
@@ -130,7 +149,7 @@ public final class CommandInterpreter {
 
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by date|deadline|project");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");

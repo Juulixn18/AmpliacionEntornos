@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.Day;
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskDescription;
 import com.codurance.training.tasks.domain.TaskId;
@@ -17,6 +19,21 @@ final class ConsolePresenter implements TaskPresenter {
     @Override
     public void startProject(ProjectName name) {
         out.println(name);
+    }
+
+    @Override
+    public void startCreationDay(Day day) {
+        out.println(day);
+    }
+
+    @Override
+    public void startDeadline(Deadline deadline) {
+        out.println(deadline);
+    }
+
+    @Override
+    public void startWithoutDeadline() {
+        out.println("No deadline");
     }
 
     @Override

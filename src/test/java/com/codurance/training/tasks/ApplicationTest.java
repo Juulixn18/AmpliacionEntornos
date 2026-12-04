@@ -28,7 +28,7 @@ public final class ApplicationTest {
 
     @Test
     public void shows_nothing_when_there_are_no_projects() {
-        assertEquals(PROMPT + PROMPT, session("show"));
+        assertEquals(PROMPT + PROMPT, session("view by project"));
     }
 
     @Test
@@ -42,7 +42,7 @@ public final class ApplicationTest {
                 "check 1",
                 "check 3",
                 "uncheck 3",
-                "show");
+                "view by project");
 
         assertEquals(prompts(8) + PROMPT + lines(
                 "secrets",
@@ -61,7 +61,7 @@ public final class ApplicationTest {
                 "add project b",
                 "add task a first",
                 "add project a",
-                "show");
+                "view by project");
 
         assertEquals(prompts(4) + PROMPT + lines("a", "", "b", "") + PROMPT, output);
     }
@@ -72,7 +72,7 @@ public final class ApplicationTest {
                 "add task nowhere something",
                 "add project p",
                 "add task p real",
-                "show");
+                "view by project");
 
         assertEquals(PROMPT + lines("Could not find a project with the name \"nowhere\".")
                 + prompts(2) + PROMPT + lines("p", "    [ ] 1: real", "") + PROMPT, output);
@@ -90,7 +90,7 @@ public final class ApplicationTest {
     public void shows_help() {
         assertEquals(PROMPT + lines(
                 "Commands:",
-                "  show",
+                "  view by date|deadline|project",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -149,7 +149,7 @@ public final class ApplicationTest {
                 "add task p --id Abc9 custom",
                 "add task p automatic",
                 "check Abc9",
-                "show");
+                "view by project");
 
         assertEquals(prompts(5) + PROMPT + lines(
                 "p",
@@ -189,12 +189,50 @@ public final class ApplicationTest {
                 "add task p second",
                 "delete 1",
                 "delete",
-                "show");
+                "view by project");
 
         assertEquals(prompts(4)
                 + PROMPT + lines("Could not find a task with an ID of 1.")
                 + PROMPT + lines("Usage: delete <task ID>")
                 + PROMPT + lines("p", "    [ ] 2: second", "") + PROMPT, output);
+    }
+
+    @Test
+    public void the_old_show_command_no_longer_exists() {
+        assertEquals(PROMPT + lines("I don't know what the command \"show\" is.") + PROMPT,
+                session("show"));
+    }
+
+    @Test
+    public void views_tasks_by_deadline_with_unscheduled_ones_last() {
+        String output = session(
+                "add project a",
+                "add project b",
+                "add task a someday",
+                "add task a later",
+                "add task b sooner",
+                "deadline 2 01-01-2027",
+                "deadline 3 31-12-2026",
+                "view by deadline");
+
+        assertEquals(prompts(7) + PROMPT + lines(
+                "31-12-2026", "    [ ] 3: sooner", "",
+                "01-01-2027", "    [ ] 2: later", "",
+                "No deadline", "    [ ] 1: someday", "") + PROMPT, output);
+    }
+
+    @Test
+    public void views_tasks_by_creation_date() {
+        String output = session("add project a", "add task a x", "check 1", "view by date");
+
+        assertEquals(prompts(3) + PROMPT + lines("04-12-2026", "    [x] 1: x", "") + PROMPT, output);
+    }
+
+    @Test
+    public void explains_how_to_use_view() {
+        String usage = lines("Usage: view by date|deadline|project");
+
+        assertEquals(PROMPT + usage + PROMPT + usage + PROMPT, session("view", "view by colour"));
     }
 
     /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */

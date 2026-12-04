@@ -19,6 +19,10 @@ final class Project {
         tasks.delete(id);
     }
 
+    void addTasksTo(Tasks target) {
+        target.addAll(tasks);
+    }
+
     Optional<Task> find(TaskId id) {
         return tasks.find(id);
     }
