@@ -1,0 +1,44 @@
+package com.codurance.training.tasks.domain;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import static java.util.Arrays.asList;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public final class ProjectsTest {
+    private final Projects projects = new Projects();
+    private final ProjectName home = new ProjectName("home");
+
+    @Before
+    public void createProject() {
+        projects.add(home);
+        projects.addTask(home, new TaskDescription("clean"));
+    }
+
+    @Test
+    public void numbers_tasks_sequentially() {
+        projects.addTask(home, new TaskDescription("cook"));
+
+        assertTrue(projects.contains(new TaskId("1")));
+        assertTrue(projects.contains(new TaskId("2")));
+        assertFalse(projects.contains(new TaskId("3")));
+    }
+
+    @Test
+    public void checks_and_unchecks_a_task() {
+        projects.check(new TaskId("1"));
+        assertEquals(asList("project home", "completed 1 clean", "end"), shown());
+
+        projects.uncheck(new TaskId("1"));
+        assertEquals(asList("project home", "pending 1 clean", "end"), shown());
+    }
+
+    private Object shown() {
+        RecordingPresenter presenter = new RecordingPresenter();
+        projects.showOn(presenter);
+        return presenter.events;
+    }
+}
