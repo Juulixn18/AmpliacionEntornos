@@ -50,6 +50,14 @@ public final class ProjectsTest {
         assertEquals(asList("project home", "pending 1 clean", "end"), presenter.events);
     }
 
+    @Test
+    public void deletes_a_task_for_good() {
+        projects.delete(new TaskId("1"));
+
+        assertFalse(projects.contains(new TaskId("1")));
+        assertEquals(asList("project home", "end"), shown());
+    }
+
     private Object shown() {
         RecordingPresenter presenter = new RecordingPresenter();
         projects.showOn(presenter);

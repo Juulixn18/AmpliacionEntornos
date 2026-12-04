@@ -17,6 +17,10 @@ final class Project {
         tasks.add(task);
     }
 
+    void delete(TaskId id) {
+        tasks.removeIf(task -> task.isIdentifiedBy(id));
+    }
+
     Optional<Task> find(TaskId id) {
         return tasks.stream().filter(task -> task.isIdentifiedBy(id)).findFirst();
     }

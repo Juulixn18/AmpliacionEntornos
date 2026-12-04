@@ -52,6 +52,10 @@ public final class Projects {
         task(id).schedule(deadline);
     }
 
+    public void delete(TaskId id) {
+        projects.values().forEach(project -> project.delete(id));
+    }
+
     public void showOn(TaskPresenter presenter) {
         projects.values().forEach(project -> project.showOn(presenter));
     }

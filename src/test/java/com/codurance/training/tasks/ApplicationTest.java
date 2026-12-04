@@ -97,6 +97,7 @@ public final class ApplicationTest {
                 "  uncheck <task ID>",
                 "  deadline <task ID> <date>",
                 "  today",
+                "  delete <task ID>",
                 "") + PROMPT, session("help"));
     }
 
@@ -177,6 +178,23 @@ public final class ApplicationTest {
                 + PROMPT + lines("\"a b\" is not a valid ID. Use only letters and digits.")
                 + PROMPT + lines("Could not find a task with an ID of abc.")
                 + PROMPT, output);
+    }
+
+    @Test
+    public void deletes_a_task_and_never_reuses_its_number() {
+        String output = session(
+                "add project p",
+                "add task p first",
+                "delete 1",
+                "add task p second",
+                "delete 1",
+                "delete",
+                "show");
+
+        assertEquals(prompts(4)
+                + PROMPT + lines("Could not find a task with an ID of 1.")
+                + PROMPT + lines("Usage: delete <task ID>")
+                + PROMPT + lines("p", "    [ ] 2: second", "") + PROMPT, output);
     }
 
     /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */

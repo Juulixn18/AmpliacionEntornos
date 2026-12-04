@@ -41,6 +41,9 @@ public final class CommandInterpreter {
             case "uncheck":
                 withTask(commandRest[1], projects::uncheck);
                 break;
+            case "delete":
+                delete(commandRest);
+                break;
             case "deadline":
                 deadline(commandRest);
                 break;
@@ -54,6 +57,14 @@ public final class CommandInterpreter {
                 error(command);
                 break;
         }
+    }
+
+    private void delete(String[] commandRest) {
+        if (commandRest.length < 2) {
+            out.println("Usage: delete <task ID>");
+            return;
+        }
+        withTask(commandRest[1], projects::delete);
     }
 
     private void deadline(String[] commandRest) {
@@ -124,6 +135,7 @@ public final class CommandInterpreter {
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
         out.println("  today");
+        out.println("  delete <task ID>");
         out.println();
     }
 
