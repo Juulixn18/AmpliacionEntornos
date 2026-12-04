@@ -38,6 +38,10 @@ public final class Projects {
         task(id).uncheck();
     }
 
+    public void schedule(TaskId id, Deadline deadline) {
+        task(id).schedule(deadline);
+    }
+
     public void showOn(TaskPresenter presenter) {
         projects.values().forEach(project -> project.showOn(presenter));
     }

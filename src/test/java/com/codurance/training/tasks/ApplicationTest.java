@@ -92,6 +92,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <date>",
                 "") + PROMPT, session("help"));
     }
 
@@ -99,6 +100,21 @@ public final class ApplicationTest {
     public void rejects_unknown_commands() {
         assertEquals(PROMPT + lines("I don't know what the command \"dance\" is.") + PROMPT,
                 session("dance now"));
+    }
+
+    @Test
+    public void accepts_a_deadline_for_an_existing_task_silently() {
+        assertEquals(prompts(3) + PROMPT,
+                session("add project p", "add task p x", "deadline 1 31-12-2026"));
+    }
+
+    @Test
+    public void rejects_invalid_deadline_requests() {
+        assertEquals(PROMPT + lines("Could not find a task with an ID of 9.")
+                        + PROMPT + lines("\"31-02-2026\" is not a valid date. Use dd-MM-yyyy.")
+                        + PROMPT + lines("Usage: deadline <task ID> <date>")
+                        + PROMPT,
+                session("deadline 9 01-01-2027", "deadline 9 31-02-2026", "deadline 9"));
     }
 
     /** Ejecuta los comandos seguidos de "quit" y devuelve todo lo impreso. */

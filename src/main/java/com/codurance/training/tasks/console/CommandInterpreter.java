@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskDescription;
@@ -35,12 +36,30 @@ public final class CommandInterpreter {
             case "uncheck":
                 withTask(new TaskId(commandRest[1]), projects::uncheck);
                 break;
+            case "deadline":
+                deadline(commandRest);
+                break;
             case "help":
                 help();
                 break;
             default:
                 error(command);
                 break;
+        }
+    }
+
+    private void deadline(String[] commandRest) {
+        String[] arguments = commandRest.length < 2 ? new String[0] : commandRest[1].split(" ");
+        if (arguments.length != 2) {
+            out.println("Usage: deadline <task ID> <date>");
+            return;
+        }
+        try {
+            TaskId id = new TaskId(arguments[0]);
+            Deadline deadline = new Deadline(arguments[1]);
+            withTask(id, task -> projects.schedule(task, deadline));
+        } catch (IllegalArgumentException invalid) {
+            out.println(invalid.getMessage());
         }
     }
 
@@ -78,6 +97,7 @@ public final class CommandInterpreter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date>");
         out.println();
     }
 

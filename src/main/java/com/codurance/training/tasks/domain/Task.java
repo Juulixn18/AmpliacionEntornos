@@ -4,6 +4,7 @@ final class Task {
     private final TaskId id;
     private final TaskDescription description;
     private boolean done = false;
+    private Deadline deadline;
 
     Task(TaskId id, TaskDescription description) {
         this.id = id;
@@ -20,6 +21,10 @@ final class Task {
 
     void uncheck() {
         done = false;
+    }
+
+    void schedule(Deadline newDeadline) {
+        deadline = newDeadline;
     }
 
     void showOn(TaskPresenter presenter) {
